@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>派對遊戲廳</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0608;color:#f3e9c8;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;text-align:center;padding:24px;box-sizing:border-box}h1{color:#ffd166;letter-spacing:4px;margin:0 0 12px}p{color:#b09a8a;line-height:1.7}a{color:#ffd166}button{margin-top:14px;padding:12px 28px;border-radius:999px;border:1px solid #c9a24a;background:#3a0d16;color:#ffe08a;font-size:16px}</style></head>
+<body><div><h1>派對遊戲廳</h1><p id="m">正在連到遊戲伺服器…</p><button id="r" style="display:none" onclick="go()">重試</button></div>
+<script>
+var API='https://api.github.com/repos/frank914/play/contents/url.json?ref=main&t=';var RAW='https://raw.githubusercontent.com/frank914/play/main/url.json?t=';
+function show(t,retry){document.getElementById('m').innerHTML=t;document.getElementById('r').style.display=retry?'':'none';}
+function use(j){if(!j||!j.url)return show('店家還沒開機，晚點再來。',true);var age=(Date.now()-(j.at||0))/3600000;
+  var dest=j.url+'/'+location.search+location.hash,done=false;function fail(){if(done)return;done=true;show('遊戲伺服器目前好像沒開'+(age>1?'（上次開機是 '+Math.round(age)+' 小時前）':'')+'。<br>請店家雙擊「上網.bat」。<br><a href="'+dest+'">還是要試試看</a>',true);}
+  setTimeout(fail,6000);fetch(j.url+'/public-url',{mode:'no-cors',cache:'no-store'}).then(function(){if(done)return;done=true;location.replace(dest);}).catch(fail);}
+function go(){show('正在連到遊戲伺服器…');fetch(API+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(use).catch(function(){fetch(RAW+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(use).catch(function(){show('讀不到伺服器位址，請檢查網路。',true);});});}
+go();
+</script></body></html>
