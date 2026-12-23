@@ -4,8 +4,8 @@
 <script>
 var API='https://api.github.com/repos/frank914/play/contents/url.json?ref=main&t=';var RAW='https://raw.githubusercontent.com/frank914/play/main/url.json?t=';
 function show(t,retry){document.getElementById('m').innerHTML=t;document.getElementById('r').style.display=retry?'':'none';}
-function use(j){if(!j||!j.url)return show('店家還沒開機，晚點再來。',true);var age=(Date.now()-(j.at||0))/3600000;
-  var dest=j.url+'/'+location.search+location.hash,done=false;function fail(){if(done)return;done=true;show('遊戲伺服器目前好像沒開'+(age>1?'（上次開機是 '+Math.round(age)+' 小時前）':'')+'。<br>請店家雙擊「上網.bat」。<br><a href="'+dest+'">還是要試試看</a>',true);}
+function use(j){if(!j||!j.url){setTimeout(go,15000);return show('伺服器還沒開，會自動再試。',true);}var age=(Date.now()-(j.at||0))/3600000;
+  var dest=j.url+'/'+location.search+location.hash,done=false;function fail(){if(done)return;done=true;setTimeout(go,10000);show('遊戲伺服器目前好像沒開'+(age>1?'（上次開機是 '+Math.round(age)+' 小時前）':'')+'。<br>每 10 秒會自動再試一次。<br><a href="'+dest+'">還是要試試看</a>',true);}
   setTimeout(fail,6000);fetch(j.url+'/public-url',{mode:'no-cors',cache:'no-store'}).then(function(){if(done)return;done=true;location.replace(dest);}).catch(fail);}
 function go(){show('正在連到遊戲伺服器…');fetch(API+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(use).catch(function(){fetch(RAW+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(use).catch(function(){show('讀不到伺服器位址，請檢查網路。',true);});});}
 go();
